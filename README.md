@@ -1,22 +1,53 @@
-# CJ 체인 작업 — 다단계 대상 개요
+# HTB-Solver
 
-컨벤션: `PROCESS.md` (AGENTS.md 하네스 기반, 이 체인에 맞게 조정)
+Hack The Box 머신/챌린지 및 승인된 침투테스트 실습에 대한 개인 풀이 저장소.
+각 대상을 독립된 폴더로 관리하며, 정찰부터 권한 상승까지의 과정을 증적(evidence) 단위로 남긴다.
 
-## 체인 구조
+## 이 저장소가 하는 것
+
+- 대상별 write-up과 원본 증적(스캔 로그, HTTP 요청/응답, 익스플로잋 스크립트, 획득한 flag)을 한 곳에 정리
+- 모든 신규 산출물에 `E01`, `E02`... 순번을 부여해 `notes/evidence-index.md`에서 추적 가능하게 함
+- 다단계 피벗이 있는 체인 작업은 상위 폴더에 대상 간 관계를 기록
+
+## 폴더 구조
 
 ```
-43.200.51.235:8081  (Stage 1, nginx/Grafana/ops-status)
-   └─ GitHub PAT 탈취 → 커밋 메타데이터로 배포 IP 확인
-        └─ 3.37.135.243:30082  (Stage 2, Struts2/Tomcat 업로드)
-             └─ 어노테이트 git 태그 메시지로 IP 확인
-                  └─ 13.125.104.131:30083  (Stage 3, Roundcube/CVE-2025-49113)
+HTB-Solver/
+├── AGENTS.md                  # 단일 머신 write-up 컨벤션 (기본 하네스)
+├── PROCESS.md                 # 다단계 체인(CJ_CTF) 전용 컨벤션 — AGENTS.md 확장/이탈 사항
+├── Meow/                      # HTB Machine — Easy
+├── Cap/                       # HTB Machine — Easy
+├── Fireflow/                  # HTB Machine
+├── CJ_CTF/                    # 다단계 피벗 체인 (43.200.51.235 → 3.37.135.243 → 13.125.104.131)
+├── DanglingTree/              # HTB 챌린지 — RoE 문서 기반 시나리오
+└── DanglingTree_RoE_Assessment.pdf
 ```
 
-| 대상 | 폴더 | 현재 상태 | 상세 |
-|---|---|---|---|
-| 43.200.51.235 | `43.200.51.235/` | 초기 접근~내부 정찰 완료 | `43.200.51.235/notes/pentest-report.md` |
-| 3.37.135.243 | `3.37.135.243/` | 업로드 경로 확인, RCE는 반증됨(basename 강제) | `3.37.135.243/notes/evidence-index.md` |
-| 13.125.104.131 | `13.125.104.131/` | **root 권한 획득 (E17c)**, flag 위치 확인(E18-E25), AWS 환경변수 탐지(E33) | `13.125.104.131/notes/stage3-session-summary-20260819.md`, `13.125.104.131/notes/evidence-index.md` (E01-E34) |
+각 대상 폴더는 아래 하위 구조를 따른다 (해당 사항이 있을 때만 생성):
 
-## 각 대상 폴더 안의 `notes/evidence-index.md`가 1차 참고 문서다.
-새 증적을 추가할 때는 `PROCESS.md` §1의 E-ID 규칙을 따른다.
+| 폴더 | 내용 |
+|---|---|
+| `notes/` | 분석 노트, `evidence-index.md` |
+| `logs/` | 세션/커맨드 원본 로그 |
+| `scans/` | nmap 등 스캔 원본 결과 |
+| `http/` | 웹 요청/응답, 캡처 |
+| `scripts/` | 익스플로잋/자동화 스크립트 |
+| `loot/` | 획득한 자격 증명, flag |
+| `attachments/` | 스크린샷 등 첨부 증적 |
+| `HTB_<이름>_Writeup.md` | 최종 write-up |
+
+## 표기 규칙
+
+증적에는 확인 수준을 태그로 남긴다.
+
+- `[자체 확인]` — 직접 실행/응답으로 확보
+- `[팀원 힌트]` — 전달받았으나 자체 미검증
+- `[재현 필요]` — 시도했으나 미완료
+- `[반증됨]` — 가설상 성립해 보였으나 실제 검증으로 부정됨
+
+상세 컨벤션은 [`AGENTS.md`](AGENTS.md)(단일 머신 기본), 다단계 체인은 [`PROCESS.md`](PROCESS.md)를 참고.
+
+## 주의
+
+이 저장소는 승인된 실습/과제 환경만을 대상으로 하며 `PRIVATE_STUDY` 목적의 private 저장소다.
+포함된 자격 증명·키 값은 실제 유효한 것은 마스킹 처리했고, 대상 IP·flag·테스트 계정 정보는 실습 목적상 그대로 남겨두었다.
