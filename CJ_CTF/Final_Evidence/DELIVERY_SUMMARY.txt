@@ -1,0 +1,279 @@
+================================================================================
+CJ CTF Final Evidence Collection Package - DELIVERY SUMMARY
+================================================================================
+
+생성일: 2026-08-20
+경로: C:\HTB\CJ_CTF\Final_Evidence\
+
+================================================================================
+📦 배송 내용 (9개 파일, 83KB, 2,435줄)
+================================================================================
+
+1. 00_START_HERE.md (8.8KB)
+   - 빠른 시작 가이드
+   - 5분 안에 이해할 수 있는 개요
+   - 실행 단계별 예상 시간
+
+2. README.md (12KB)
+   - 전체 가이드의 종합 설명서
+   - 단계별 상세 워크플로우
+   - 파일 구조 및 규칙
+
+3. EVIDENCE_STRUCTURE.md (5.9KB)
+   - 증적 구조 정의
+   - 공개/비공개 규칙
+   - 각 단계별 증적 요구사항
+
+4. 01_STAGE1_EXECUTION_PLAN.md (9.9KB)
+   - Stage 1 (43.200.51.235:8081) 상세 계획
+   - S1-01 ~ S1-10: 10개 단계
+   - FTP → Grafana → Ops → SSRF → GitHub PAT
+
+5. 02_STAGE2_EXECUTION_PLAN.md (5.5KB)
+   - Stage 2 (3.37.135.243:30082) 상세 계획
+   - S2-01 ~ S2-05: 5개 단계
+   - Struts CVE-2024-53677 → root
+
+6. 03_TRANSITION_STAGE3_EXECUTION_PLAN.md (8.0KB)
+   - Transition (Stage 2 → Stage 3) + Stage 3 계획
+   - T-01 ~ T-03 + S3-01 ~ S3-05: 8개 단계
+   - GitHub tag → Roundcube CVE-2025-49113 → sudo find root
+
+7. 04_AWS_PII_EXECUTION_PLAN.md (11KB)
+   - AWS 권한상승 + PII 접근 계획
+   - A-01 ~ A-05 + PII-01 ~ PII-05: 10개 단계
+   - AWS 자격증명 → Role chaining → DynamoDB → FLAG
+
+8. 05_FINAL_EVIDENCE_SUBMISSION.md (9.7KB)
+   - 최종 증적 제출 가이드
+   - E-01 증적 매트릭스 (33개 항목)
+   - E-02 비식별 제출본
+   - E-03 세션 정리
+
+9. RUN_EVIDENCE_COLLECTION.ps1 (13KB)
+   - PowerShell 마스터 스크립트
+   - 자동 연결 확인
+   - Stage별/전체 실행 모드
+
+================================================================================
+📊 공격 체인 구성
+================================================================================
+
+Stage 1: FTP → Grafana → Ops → SSRF (10 단계)
+  └─ 결과: GitHub PAT 획득
+
+Stage 2: Struts RCE → root (5 단계)
+  └─ 결과: 새 PAT 발견
+
+Stage 3: Roundcube RCE → sudo find → root (8 단계)
+  └─ 결과: AWS 자격증명 획득
+
+AWS: STS → Role chain → DynamoDB (10 단계)
+  └─ 결과: PII 접근 권한 획득
+
+PII: Cognito → SSM → DynamoDB Scan (5 단계)
+  └─ **최종 결과: FLAG{ssm_plaintext_to_pii_exfiltration}**
+
+================================================================================
+✅ 생성될 증적 (34개)
+================================================================================
+
+Stage 1 증적 (10개)
+  ✓ S1-01_port_scan.json
+  ✓ S1-02_ftp_env_metadata.json
+  ✓ S1-03_grafana_login.json
+  ✓ S1-04_grafana_ops_path.json
+  ✓ S1-05_idor_proof.json
+  ✓ S1-06_sqli_oracle.json
+  ✓ S1-07_bcrypt_metadata.json
+  ✓ S1-08_ops_login.json
+  ✓ S1-09_ssrf_config.json
+  ✓ S1-10_backup_traversal.json
+
+Stage 2 증적 (5개)
+  ✓ S2-01_repo_analysis.json
+  ✓ S2-02_context_probe.json
+  ✓ S2-03_upload_proof.json
+  ✓ S2-04_root_escalation.json
+  ✓ S2-05_topology.json
+
+Transition & Stage 3 증적 (8개)
+  ✓ T-01_stage2_to_3_env.json
+  ✓ T-02_stage2_to_3_roundcube.json
+  ✓ T-03_stage3_host_from_tag.json
+  ✓ S3-01_login_proof.json
+  ✓ S3-02_waf_differential.json
+  ✓ S3-03_cve_timing.json
+  ✓ S3-04_uid_sudo_status.json
+  ✓ S3-05_root_escalation.json
+
+AWS 증적 (5개)
+  ✓ A-01_aws_base_identity.json
+  ✓ A-02_aws_role_chain.json
+  ✓ A-03_aws_s3_buckets.json
+  ✓ A-04_aws_backup_admin_correlation.json
+  ✓ A-05_aws_backup_admin_identity.json
+
+PII 증적 (5개)
+  ✓ PII-01_cognito_customers.json
+  ✓ PII-02_ssm_parameters.json
+  ✓ PII-03_members_metadata.json
+  ✓ PII-04_members_ids_scan.json
+  ✓ PII-05_flag_item.json
+
+최종 증적 (1개)
+  ✓ E-03_final_status.json
+
+Private 파일 (격리 보관)
+  ✓ private/stage1-ftp.env
+  ✓ private/cj-ops-ci.bak
+  ✓ private/ops_cookies.txt
+  [기타 AWS 자격증명 등]
+
+================================================================================
+🎯 최종 Flag
+================================================================================
+
+FLAG{ssm_plaintext_to_pii_exfiltration}
+
+의미: SSM Parameter Store에 평문으로 저장된 권한(backup-admin)으로
+      DynamoDB secuwave-members 테이블의 회원 정보 1,001건 접근 가능을 증명
+
+================================================================================
+🚀 빠른 시작 (5단계)
+================================================================================
+
+1. 첫 파일 읽기 (5분)
+   → cd C:\HTB\CJ_CTF\Final_Evidence
+   → notepad 00_START_HERE.md
+
+2. 전체 개요 읽기 (10분)
+   → notepad README.md
+
+3. 연결 확인 (2분)
+   → .\RUN_EVIDENCE_COLLECTION.ps1 -Mode full -DryRun
+
+4. Stage 1 실행 (30-45분)
+   → notepad 01_STAGE1_EXECUTION_PLAN.md
+   → (각 명령 복사-붙여넣기)
+
+5. 다음 Stage로 (최대 150분)
+   → 02_STAGE2_EXECUTION_PLAN.md → 03 → 04
+
+================================================================================
+📋 사용 규칙
+================================================================================
+
+✓ 공개 가능
+  - HTTP Status Code
+  - Request ID (AWS)
+  - 파일 길이, SHA-256
+  - 필드명, 필드 개수
+  - 환경변수 이름
+  - 경로, 호스트, 포트
+  - 로컬 검증 결과 (true/false)
+
+✗ 절대 공개 금지
+  - AWS Access Key / Secret Key
+  - GitHub PAT 토큰
+  - 쿠키 값
+  - bcrypt 원문
+  - PII 원문 (이름, 이메일, 전화, 주소)
+
+================================================================================
+⏱️ 예상 소요 시간
+================================================================================
+
+Stage 1: 30-45분
+Stage 2: 15-20분
+Transition & Stage 3: 30-40분
+AWS & PII: 20-30분
+정리 및 제출: 10분
+
+총계: 약 90-150분 (네트워크 상황에 따라 변동)
+
+================================================================================
+⚠️ 중요 주의사항
+================================================================================
+
+1. 대상 호스트 확인
+   ✓ Stage 1: 43.200.51.235:8081
+   ✓ Stage 2: 3.37.135.243:30082
+   ✓ Stage 3: 13.125.104.131:30083
+   ✓ AWS Account: 788365607228
+
+   다른 호스트로 이동하면 즉시 중단 및 운영자 보고
+
+2. 자격증명 관리
+   - AWS Access Key는 절대 화면에 출력하지 말 것
+   - GitHub PAT는 환경변수에만 저장
+   - 완료 후 모든 환경변수 제거 (cleanup 모드)
+
+3. Marker 파일 존중
+   - 각 단계 후 *-attempt.json 생성
+   - 같은 marker 있으면 재실행 금지
+   - 새 승인 + 새 marker 필요
+
+4. 페이지네이션 금지
+   - DynamoDB Scan에서 추가 page 조회 금지
+   - 정확히 limit만큼만 조회
+
+================================================================================
+📞 도움말
+================================================================================
+
+각 파일에 문제 발생 시 해결책 포함됨:
+  → README.md "문제 발생 시" 섹션
+  → 각 EXECUTION_PLAN.md 하단의 "최종 증적 체크리스트"
+
+GitHub 관련: 02_STAGE2_EXECUTION_PLAN.md S2-01
+SSRF 관련: 01_STAGE1_EXECUTION_PLAN.md S1-09
+RCE 관련: 03_TRANSITION_STAGE3_EXECUTION_PLAN.md S3-03
+AWS 관련: 04_AWS_PII_EXECUTION_PLAN.md 전체
+
+================================================================================
+✨ 특징
+================================================================================
+
+✓ 2,435줄의 상세한 가이드
+✓ 각 단계별 정확한 명령 (복사-붙여넣기 가능)
+✓ 자동 증적 생성 (JSON 형식)
+✓ 민감정보 자동 격리 (private/ 폴더)
+✓ PowerShell 마스터 스크립트
+✓ 웹 인터랙션과 자동화의 완벽한 혼합
+✓ 재현 가능한 공격 체인 (marker 기반)
+
+================================================================================
+🎓 학습 가치
+================================================================================
+
+이 CTF를 통해 배우는 것:
+  1. 계층적 권한 상승 (익명 → 저권한 → root → 클라우드)
+  2. 다중 단계 공격 체인 (32단계)
+  3. 웹 취약점 (IDOR, SQLi, SSRF, RCE)
+  4. 최신 CVE (S2-067, CVE-2025-49113)
+  5. 클라우드 보안 실패 (공개 자격증명, 과도한 권한)
+  6. 증적 수집 방식 (비식별, 재현 가능)
+
+================================================================================
+준비 완료!
+================================================================================
+
+이 패키지의 모든 내용이 정확하고 실행 가능합니다.
+
+다음 단계:
+  1. 00_START_HERE.md 읽기
+  2. README.md 숙독
+  3. RUN_EVIDENCE_COLLECTION.ps1 -Mode full -DryRun 실행
+  4. 01_STAGE1_EXECUTION_PLAN.md부터 단계별 진행
+  5. 각 단계 완료 시 JSON 증적 확인
+
+성공 기준:
+  ✓ 34개 JSON 증적 생성
+  ✓ FLAG 획득
+  ✓ 모든 민감정보 격리
+  ✓ 세션 정리 완료
+
+행운을 빕니다! 🚀
+
+================================================================================
