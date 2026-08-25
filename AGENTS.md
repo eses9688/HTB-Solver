@@ -47,7 +47,10 @@ output_format: OBSIDIAN_MARKDOWN
 <MACHINE_NAME>/
 ├── README.md
 ├── notes/
+│   ├── evidence-index.md
+│   └── evidence-by-category.md
 ├── logs/
+│   └── action-log.md
 ├── scans/
 ├── http/
 ├── scripts/
@@ -139,7 +142,11 @@ export LHOST=$(ip -4 -o addr show tun0 | awk '{print $4}' | cut -d/ -f1)
 ## 7. 증적 관리
 
 - 증적에는 발생 순서대로 `E01`, `E02`, `E03` 형식의 ID를 부여하고 `notes/evidence-index.md`에 관리한다.
-- 최소 필드는 `ID`, `시각`, `단계`, `명령/요청`, `파일 경로`, `핵심 확인 내용`, `민감도`, `상태`다.
+- 최소 필드는 `ID`, `시각`, `단계`, `명령/요청`, `파일 경로`, `핵심 확인 내용`, `민감도`, `상태`, `카테고리`다.
+- `카테고리`는 다음 통제 어휘 중 해당하는 값을 붙인다 (복수 태그 가능, 쉼표로 구분):
+  `endpoint`(URL/API 경로) / `credential`(계정·비밀번호·키·토큰) / `host-ip`(대상·피벗 IP·호스트) /
+  `file-path`(대상 시스템 파일 경로) / `process`(서비스·PID) / `vuln`(CVE/CWE) / `other`.
+  예: `credential, host-ip` — 특정 호스트에서 확보한 자격 증명.
 - 원본 로그와 HTTP 요청·응답은 수정하지 않는다. 정리본이 필요하면 별도 파일을 만들고 원본을 가리킨다.
 - 다운로드한 실행 파일, 아카이브, 소스 또는 변형 가능성이 있는 증적은 가능하면 SHA-256을 기록한다.
 - 스크린샷은 텍스트 증적의 보조 수단이다. 이미지 앞에 ID, 단계, 핵심 내용, 뒷받침하는 주장을 쓴다.
@@ -154,6 +161,21 @@ export LHOST=$(ip -4 -o addr show tun0 | awk '{print $4}' | cut -d/ -f1)
 3. 사용자의 풀이 메모
 4. 기존 Write-up 초안
 5. 외부 분석 자료
+
+### 7-1. 행동 타임라인 로그
+
+증적 인덱스와 별개로, 대상에 실제로 명령·요청을 보낸 모든 행동을 발생 순서대로
+`<MACHINE_NAME>/logs/action-log.md`에 기록한다. 코드 읽기, 분석, 사고 과정 등 대상에
+아무것도 보내지 않은 행동은 기록하지 않는다.
+
+최소 열: `Turn`, `시각(KST)`, `단계`, `행동(명령 요약)`, `대상`, `결과`, `증적ID`, `비고`.
+
+- `Turn`은 해당 대상 폴더 안에서 1부터 순증하는 카운터로, 증적 ID(`E01`...)와는 별개다.
+- `결과`는 성공 / 실패 / 차단 / 반증됨 / 가용성이슈 중 하나로 적는다.
+- 그 행동이 `notes/evidence-index.md`에 증적을 남겼다면 해당 `증적ID`를 연결하고,
+  아니면 빈칸으로 둔다.
+- 이 로그는 "무슨 일이 있었는지"의 시간순 내러티브이고, evidence-index.md는 "무엇을
+  확보했는지"의 증적 카탈로그다 — 둘을 합치지 않는다.
 
 ## 8. 취약점 분류와 외부 검증
 
@@ -199,6 +221,18 @@ export LHOST=$(ip -4 -o addr show tun0 | awk '{print $4}' | cut -d/ -f1)
 공격 체인 표는 최소한 열거, 초기 접근, 사용자 권한, 권한 상승, root 최종 검증을 다루고 각 주장에 필요한 증적, 확인된 증적과 상태를 적는다.
 
 `BLOCKED`이고 `force_writeup: false`이면 감사까지만 작성하고 중단한다. `force_writeup: true`일 때만 Write-up을 계속하며 모든 문제 위치에 `[증적 부족]` 또는 `[모순 확인 필요]`를 표시한다.
+
+### 9-1. 카테고리별 증적 뷰
+
+Write-up 전 증적감사(§9)를 시작하기 직전, `notes/evidence-index.md`에서
+`<MACHINE_NAME>/notes/evidence-by-category.md`를 파생 생성(재생성)한다. 세션 중
+증적이 추가될 때마다 갱신하지 않는다 — 오직 증적감사 직전 1회.
+
+- 파일 최상단에 `자동 생성 — evidence-index.md가 원본, 직접 편집 금지`를 명시한다.
+- §7의 `카테고리` 통제 어휘별로 증적 ID를 그룹핑한 표를 만든다
+  (예: `## endpoint`, `## credential`, `## host-ip` ... 각 절 아래 해당 증적 ID·핵심 확인 내용 요약).
+- 태그가 여러 개인 증적은 해당하는 모든 카테고리 절에 중복 등장시킨다.
+- evidence-index.md와 내용이 어긋나면 evidence-index.md를 우선하고 이 파일을 다시 생성한다.
 
 ## 10. Write-up 문서 규칙
 
