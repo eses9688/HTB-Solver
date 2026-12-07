@@ -4,4 +4,13 @@ __pycache__/
 *.log
 .claude/settings.local.json
 CJ_CTF/13.125.104.131/tools/
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/launch.json
+
+# dashboard
+dashboard/backend/.venv/
+dashboard/dashboard.db
+dashboard/backend/__pycache__/
+dashboard/frontend/node_modules/
+dashboard/frontend/dist/

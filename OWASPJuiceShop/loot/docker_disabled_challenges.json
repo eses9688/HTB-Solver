@@ -1,0 +1,110 @@
+﻿[
+    {
+        "id":  2,
+        "key":  "restfulXssChallenge",
+        "name":  "API-only XSS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  6,
+        "key":  "fileWriteChallenge",
+        "name":  "Arbitrary File Write",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  13,
+        "key":  "rceChallenge",
+        "name":  "Blocked RCE DoS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  17,
+        "key":  "usernameXssChallenge",
+        "name":  "CSP Bypass",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  18,
+        "key":  "persistedXssUserChallenge",
+        "name":  "Client-side XSS Protection",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  22,
+        "key":  "deprecatedInterfaceChallenge",
+        "name":  "Deprecated Interface",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  40,
+        "key":  "httpHeaderXssChallenge",
+        "name":  "HTTP-Header XSS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  56,
+        "key":  "noSqlCommandChallenge",
+        "name":  "NoSQL DoS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  57,
+        "key":  "noSqlOrdersChallenge",
+        "name":  "NoSQL Exfiltration",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  66,
+        "key":  "reflectedXssChallenge",
+        "name":  "Reflected XSS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  74,
+        "key":  "sstiChallenge",
+        "name":  "SSTi",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  77,
+        "key":  "persistedXssFeedbackChallenge",
+        "name":  "Server-side XSS Protection",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  79,
+        "key":  "rceOccupyChallenge",
+        "name":  "Successful RCE DoS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  86,
+        "key":  "videoXssChallenge",
+        "name":  "Video XSS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  91,
+        "key":  "xxeFileDisclosureChallenge",
+        "name":  "XXE Data Access",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  92,
+        "key":  "xxeDosChallenge",
+        "name":  "XXE DoS",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  93,
+        "key":  "yamlBombChallenge",
+        "name":  "Memory Bomb",
+        "disabledEnv":  "Docker"
+    },
+    {
+        "id":  106,
+        "key":  "lfrChallenge",
+        "name":  "Local File Read",
+        "disabledEnv":  "Docker"
+    }
+]

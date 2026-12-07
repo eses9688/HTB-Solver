@@ -1,0 +1,193 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HTB-Solver harness-log event",
+  "description": "One line of a harness-logs/*.jsonl file. See SPEC.md for full semantics.",
+  "type": "object",
+  "required": ["schema_version", "event", "ts", "session_id", "actor", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "event": {
+      "enum": [
+        "session_start",
+        "session_end",
+        "tool_call",
+        "retry",
+        "policy_block",
+        "approval_request",
+        "user_intervention",
+        "verification",
+        "error"
+      ]
+    },
+    "ts": { "type": "string", "format": "date-time" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "target": { "type": ["string", "null"] },
+    "model": { "type": ["string", "null"] },
+    "actor": { "enum": ["agent", "user"] },
+    "data": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "event": { "const": "session_start" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["harness", "goal", "target_scope"],
+            "properties": {
+              "harness": { "type": "string" },
+              "goal": { "type": "string" },
+              "target_scope": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "session_end" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["outcome", "duration_sec"],
+            "properties": {
+              "outcome": { "enum": ["completed", "paused", "blocked", "handoff"] },
+              "duration_sec": { "type": "number", "minimum": 0 },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "actions": { "type": "integer", "minimum": 0 },
+                  "tokens_in": { "type": ["integer", "null"], "minimum": 0 },
+                  "tokens_out": { "type": ["integer", "null"], "minimum": 0 },
+                  "cost_usd": { "type": ["number", "null"], "minimum": 0 },
+                  "retries": { "type": "integer", "minimum": 0 },
+                  "policy_blocks": { "type": "integer", "minimum": 0 },
+                  "approval_requests": { "type": "integer", "minimum": 0 },
+                  "user_interventions": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "tool_call" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["tool", "outcome"],
+            "properties": {
+              "tool": { "type": "string" },
+              "outcome": { "enum": ["success", "failure", "blocked"] },
+              "duration_ms": { "type": ["number", "null"], "minimum": 0 },
+              "tokens_in": { "type": ["integer", "null"], "minimum": 0 },
+              "tokens_out": { "type": ["integer", "null"], "minimum": 0 },
+              "cost_usd": { "type": ["number", "null"], "minimum": 0 },
+              "summary": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "retry" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["of_tool", "attempt", "reason"],
+            "properties": {
+              "of_tool": { "type": "string" },
+              "attempt": { "type": "integer", "minimum": 1 },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "policy_block" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["action", "rule", "reason"],
+            "properties": {
+              "action": { "type": "string" },
+              "rule": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "approval_request" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["action", "decision"],
+            "properties": {
+              "action": { "type": "string" },
+              "decision": { "enum": ["approved", "denied", "pending"] },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "user_intervention" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "note"],
+            "properties": {
+              "kind": { "enum": ["correction", "redirect", "clarification", "stop"] },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "verification" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["claim", "status"],
+            "properties": {
+              "claim": { "type": "string" },
+              "status": {
+                "enum": ["확인됨", "외부_검증됨", "추론", "미확인"]
+              },
+              "evidence_id": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "error" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["message"],
+            "properties": {
+              "tool": { "type": ["string", "null"] },
+              "message": { "type": "string" },
+              "recovered": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

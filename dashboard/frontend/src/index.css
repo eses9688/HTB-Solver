@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #080e12;
+  --panel: #111c22;
+  --panel-border: #1c2b33;
+  --primary: #9fef00;
+  --verified: #00d9a6;
+  --warning: #eab54c;
+  --failed: #e45d65;
+  --text: #cfe8d8;
+  --text-dim: #6c8577;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--panel-border);
+  border-radius: 4px;
+}
