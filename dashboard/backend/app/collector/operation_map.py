@@ -91,10 +91,48 @@ def build_stage_nodes(target_dir: Path) -> tuple[list[dict], list[tuple[str, str
             }
         )
 
+    # README "Quick Overview" stages beyond the IP pivot chain — entry gained via
+    # stolen credentials, not a network pivot, so PROCESS.md doesn't list it. Still
+    # a documented, numbered stage (e.g. "AWS (DynamoDB)"), so show it explicitly
+    # as a credential-pivot node rather than dropping it.
+    last_order = max((n["order_index"] or 0) for n in nodes) if nodes else 0
+    extra_stage_nos = sorted(
+        (no for no in readme_status if int(no) > len(chain_order)),
+        key=int,
+    )
+    for stage_no in extra_stage_nos:
+        info = readme_status[stage_no]
+        target_label = info.get("target", "")
+        matched_dir = next(
+            (p for p in subdirs if p.name.lower() in target_label.lower()), None
+        )
+        key = matched_dir.name if matched_dir else f"stage_{stage_no}"
+        if key in seen_keys:
+            continue
+        last_order += 1
+        nodes.append(
+            {
+                "stage_key": key,
+                "label": f"{target_label} (자격증명 재사용 진입)",
+                "kind": "credential-pivot",
+                "status": info.get("status", "").strip() or None,
+                "order_index": last_order,
+                "folder_path": str(matched_dir.relative_to(REPO_ROOT))
+                if matched_dir
+                else None,
+            }
+        )
+        seen_keys.add(key)
+
+    # connect by order_index sequence, not list position — unordered nodes are
+    # interspersed in `nodes` and must not break the chain.
+    ordered_nodes = sorted(
+        (n for n in nodes if n["order_index"] is not None),
+        key=lambda n: n["order_index"],
+    )
     edges = [
-        (nodes[i]["stage_key"], nodes[i + 1]["stage_key"])
-        for i in range(len(nodes) - 1)
-        if nodes[i]["order_index"] is not None and nodes[i + 1]["order_index"] is not None
+        (ordered_nodes[i]["stage_key"], ordered_nodes[i + 1]["stage_key"])
+        for i in range(len(ordered_nodes) - 1)
     ]
     return nodes, edges
 

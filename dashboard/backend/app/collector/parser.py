@@ -33,14 +33,15 @@ def find_target_dirs() -> list[Path]:
 
 
 def find_writeup(target_dir: Path) -> Path | None:
-    candidates = sorted(target_dir.glob("*[Ww]riteup*.md"))
-    if candidates:
-        return candidates[0]
-    # multi-stage chains document progress in README.md instead of a single writeup
+    # multi-stage chains document overall progress in README.md; a per-stage
+    # "*WRITEUP*.md" glob would arbitrarily pick one stage's file instead.
     if target_dir.name in MULTI_STAGE_TARGETS:
         readme = target_dir / "README.md"
         if readme.exists():
             return readme
+    candidates = sorted(target_dir.glob("*[Ww]riteup*.md"))
+    if candidates:
+        return candidates[0]
     return None
 
 
@@ -55,6 +56,13 @@ def detect_status(target_dir: Path, writeup_path: Path | None) -> str:
             return STATUS_LABELS.get(m.group(1), "작성중")
         if target_dir.name in MULTI_STAGE_TARGETS:
             return "진행중"
+        # writeup exists but neither known judgment pattern matched — could be a
+        # genuine in-progress draft, or a writeup that uses a third judgment
+        # format this parser doesn't recognize yet. Distinguish instead of
+        # silently lumping both into "작성중" (AGENTS.md §9 judgment section
+        # should be present once a writeup is substantially written).
+        if "작성 전 증적 감사" in text or re.search(r"판정", text):
+            return "작성중(판정 미인식)"
         return "작성중"
 
     # no writeup yet — did meaningful work happen?

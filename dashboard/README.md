@@ -88,17 +88,25 @@ AI Harness 모니터링용 구조화 로그 포맷을 [`dashboard/harness-log/SP
   공개 전 직접 검수 필요"라고 명시함 — AGENTS.md가 요구하는 "확인되지 않은 것을 확인됐다고
   말하지 않는다" 원칙을 이 마스킹 기능 자체에도 적용한 것.
 
-## 알려진 한계
+## 알려진 한계 (수정 완료)
 
-- Timeline을 대상 간에 섞어서 보여줄 경우 타임존(UTC vs KST)이 대상마다 달라 시각적으로만
-  정렬될 뿐 엄밀한 전역 시간순이 아님 — 현재는 대상별 보기만 제공해 이 문제를 피함.
-- CJ_CTF의 "AWS" 폴더(README가 문서화한 4번째 단계)는 IP 형태가 아니라 Operation Map 노드로
-  잡히지 않음 — 피벗 호스트가 아니라 탈취한 자격증명으로 진입한 별도 서비스라 의도적으로 제외.
+- ~~Timeline을 대상 간에 섞어서 보여줄 경우 타임존(UTC vs KST)이...~~ → 실제로는 아직 대상 간
+  통합 Timeline 뷰 자체가 없어 발생하지 않는 문제였음. 대상별 보기만 제공하고 각 행에 원본
+  타임존(`tz_label`)을 항상 표시하는 현재 구조로 계속 피함. 대상 간 통합 뷰를 나중에 추가한다면
+  그때 타임존 정규화가 필요.
+- ~~CJ_CTF의 "AWS" 폴더가 Operation Map 노드로 안 잡힘~~ → **수정**: README.md의 "Quick Overview"
+  표에서 PROCESS.md 체인(3단계) 밖의 번호 붙은 단계(예: `| **4** | AWS (DynamoDB) | ... |`)를
+  추가로 읽어 `kind: "credential-pivot"` 노드로 표시. 네트워크 피벗이 아니라 탈취한 자격증명으로
+  진입했다는 걸 레이블에 명시하고(`... (자격증명 재사용 진입)`), 체인의 마지막 노드에서 엣지로
+  연결함. (`backend/app/collector/operation_map.py`)
 
 ## 상태 판정 로직 주의사항
 
-- 머신 폴더마다 writeup 포맷이 다소 다름(`종합 판정:` vs `**상태:**`). 두 패턴 모두 인식하나, 추후
-  포맷이 또 달라지면 파싱 실패 없이 "작성중"/"진행중"으로만 분류되고 조용히 넘어간다 — Analytics 단계에서
-  정확도 검증 필요.
-- CJ_CTF(multi-stage)는 단일 writeup이 없어 `*riteup*.md` 글롭이 `STAGE3_DETAILED_WRITEUP.md`를 임의로
-  집어든다. Operation Map 단계에서 스테이지별 구조로 재설계 필요.
+- 머신 폴더마다 writeup 포맷이 다소 다름(`종합 판정:` vs `**상태:**`). 두 패턴 모두 인식한다.
+  **수정**: 셋째 포맷(인식 못하는 판정 표현)을 만났을 때 더 이상 조용히 "작성중"으로 넘어가지
+  않고, writeup 안에 "판정" 관련 텍스트가 있는데도 정규식이 못 잡으면 `작성중(판정 미인식)`으로
+  구분해 표시함 — UI에서 실패(빨간색) 배지로 눈에 띔. (`backend/app/collector/parser.py`
+  `detect_status()`, `frontend/src/components/StatusBadge.tsx`)
+- **수정**: CJ_CTF(multi-stage)는 단일 writeup이 없는데, `*riteup*.md` 글롭이 `STAGE3_DETAILED_WRITEUP.md`를
+  임의로 집던 문제. `find_writeup()`에서 multi-stage 대상은 글롭보다 README.md를 먼저 확인하도록
+  순서를 바꿔 해결. (`backend/app/collector/parser.py`)
